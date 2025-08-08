@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="body">
+    <img class="imagen" src="img/inicio.png" alt="imagen de inicio" width="50%">
+    <h1>esta es mi paguina web</h1>
+ <h1>Crear Pokémon</h1>
+  <form id="pokemonForm">
+    <label for="nombre">Nombre:</label>
+    <input type="text" id="nombre" name="nombre" required><br><br>
+
+    <label for="tipo">Tipo:</label>
+    <input type="text" id="tipo" name="tipo" required><br><br>
+
+    <label for="nivel">Nivel:</label>
+    <input type="number" id="nivel" name="nivel" required min="1"><br><br>
+
+    <button type="submit">Crear</button>
+  </form>
+
+  <p id="respuesta"></p>
+
+  <script>
+    const form = document.getElementById('pokemonForm');
+    const respuesta = document.getElementById('respuesta');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const data = {
+        nombre: form.nombre.value,
+        tipo: form.tipo.value,
+        nivel: parseInt(form.nivel.value)
+      };
+
+      try {
+        const res = await fetch('/pokemon', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
+
+        if (res.ok) {
+          const result = await res.json();
+          respuesta.textContent = 'Pokémon creado: ' + JSON.stringify(result);
+        } else {
+          const err = await res.json();
+          respuesta.textContent = 'Error: ' + JSON.stringify(err.message || err);
+        }
+      } catch (err) {
+        respuesta.textContent = 'Error: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
